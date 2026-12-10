@@ -13,6 +13,10 @@ from src.classes.response import BehavioralModel, CheckResultInterpretation
 
 from src.model_checker.tool import ModelCheckerTool
 
+from src.db import init_db
+from src.auth import router as auth_router
+from src.chats import router as chats_router
+
 import httpx
 
 load_dotenv()
@@ -41,6 +45,11 @@ checkout_interpreter_agent = Agent(
 )
 
 app = FastAPI(title="AI Agent Analyst")
+init_db()
+
+app.include_router(auth_router)
+app.include_router(chats_router)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
