@@ -1,0 +1,402 @@
+html {
+  scroll-behavior: smooth;
+}
+
+.home {
+  --home-wordmark-height: min(53.22px, 13.98vw);
+  width: 100%;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: calc(50svh - 24px) auto 1fr;
+  justify-items: center;
+  padding: 24px 20px;
+  box-sizing: border-box;
+}
+
+.home-with-query {
+  grid-template-rows: calc(15svh - 24px) auto 1fr;
+}
+
+.home-prompt {
+  grid-row: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateY(-50%);
+}
+
+.home-wordmark {
+  position: relative;
+}
+
+.home-wordmark::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 0;
+  width: min(260px, 68vw);
+  height: min(63.86px, 16.78vw);
+  border-radius: 999px;
+  background: var(--bg);
+  content: "";
+  transform: translateX(-50%);
+}
+
+.home-with-query .home-prompt,
+.home-with-chat .home-prompt {
+  transform: none;
+}
+
+.home-with-chat {
+  grid-template-rows: calc(15svh - 24px) auto auto auto 1fr;
+}
+
+.home-with-chat:has(.chat-history) {
+  grid-template-rows: var(--chat-wordmark-height) auto auto auto 1fr;
+  padding-top: 0;
+}
+
+.home-with-chat .home-prompt {
+  grid-row: 4;
+}
+
+.home-with-chat .home-wordmark {
+  display: none;
+}
+
+.home-with-chat .prompt {
+  margin-block: 16px;
+}
+
+.home:not(.home-with-chat):not(.home-with-query) .prompt,
+.home-with-chat:not(:has(.chat-history)):not(.home-with-query) .prompt {
+  position: static;
+  left: auto;
+  bottom: auto;
+  margin: 0;
+  transform: none;
+}
+
+.home-new-chat .home-prompt {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(700px, calc(100vw - 32px));
+  height: 48px;
+  transform: translate(-50%, -50%);
+}
+
+.home-new-chat .home-wordmark {
+  position: fixed;
+  top: calc(50% - 24px - var(--home-wordmark-height) - var(--home-wordmark-height));
+  left: 50%;
+  width: min(236px, 62vw);
+  aspect-ratio: 204 / 46;
+  transform: translateX(-50%);
+}
+
+.home-wordmark .wordmark {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+
+.home-new-chat .prompt {
+  width: 100%;
+}
+
+.home-first-submit .home-prompt {
+  position: fixed;
+  top: calc(100svh - 64px);
+  bottom: auto;
+  left: 50%;
+  width: min(700px, calc(100vw - 32px));
+  height: 48px;
+  transform: translateX(-50%);
+  animation: first-submit-prompt 420ms ease-out both;
+}
+
+.home-first-submit .home-wordmark {
+  position: fixed;
+  top: var(--home-wordmark-height);
+  left: 50%;
+  display: block;
+  transform: translateX(-50%);
+  animation: first-submit-wordmark 420ms ease-out both;
+}
+
+.home-first-submit .prompt {
+  position: static;
+  left: auto;
+  bottom: auto;
+  width: 100%;
+  margin: 0;
+  transform: none;
+}
+
+.home-first-submit .chat-wordmark {
+  visibility: hidden;
+}
+
+@keyframes first-submit-prompt {
+  from {
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  to {
+    top: calc(100svh - 64px);
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes first-submit-wordmark {
+  from {
+    top: calc(50% - 24px - var(--home-wordmark-height) - var(--home-wordmark-height));
+  }
+  to {
+    top: var(--home-wordmark-height);
+  }
+}
+
+.home-with-chat:not(:has(.chat-history)):not(.home-with-query) {
+  grid-template-rows: calc(50svh - 24px) auto 1fr;
+}
+
+.home-with-chat:not(:has(.chat-history)):not(.home-with-query) .chat-wordmark-slot {
+  display: none;
+}
+
+.home-with-chat:not(:has(.chat-history)):not(.home-with-query) .home-prompt {
+  grid-row: 2;
+  transform: translateY(-50%);
+}
+
+.home-with-chat:not(:has(.chat-history)):not(.home-with-query) .home-wordmark {
+  position: fixed;
+  top: calc(50% - 24px - var(--home-wordmark-height) - var(--home-wordmark-height));
+  left: 50%;
+  display: block;
+  width: min(236px, 62vw);
+  aspect-ratio: 204 / 46;
+  transform: translateX(-50%);
+}
+
+.wordmark {
+  width: min(236px, 62vw);
+  height: auto;
+  margin-bottom: 28px;
+  display: block;
+  flex: none;
+}
+
+.server-status {
+  position: fixed;
+  right: 1.5%;
+  bottom: 2%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1ch;
+  margin: 0;
+  color: var(--text-green-1);
+  font-size: 13px;
+}
+
+.scroll-to-prompt {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 20px);
+  z-index: 1;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  place-items: center;
+  transform: translateX(-50%);
+  border: 1px solid var(--bg-green-1);
+  border-radius: 999px;
+  background: white;
+  color: var(--text-green-3);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.scroll-to-prompt-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.scroll-to-prompt:hover {
+  background: var(--bg-green-1);
+}
+
+.scroll-to-prompt svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.scroll-to-prompt:focus-visible {
+  outline: 2px solid var(--text-green-2);
+  outline-offset: 2px;
+}
+
+.server-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.server-status-checking {
+  color: var(--text-purple-1);
+}
+
+.server-status-online {
+  color: var(--text-green-2);
+}
+
+.server-status-offline {
+  color: var(--text-green-3);
+}
+
+.prompt {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 20;
+  transform: translateX(-50%);
+  width: min(700px, calc(100vw - 32px));
+  min-height: 48px;
+  margin: 0;
+  display: flex;
+  flex: none;
+  transition: height 180ms ease-out;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px 12px 14px;
+  border-radius: 24px;
+  background: var(--bg-green-1);
+  color: var(--text-green-3);
+  box-shadow: 0 8px 24px
+    color-mix(in srgb, var(--text-green-3) 12%, var(--color-transparent));
+  box-sizing: border-box;
+}
+
+.prompt-add {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: var(--color-transparent);
+  color: var(--text-green-3);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.prompt-add svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.prompt-add:hover {
+  color: var(--text-green-2);
+}
+
+.prompt-add:focus-visible {
+  outline: 2px solid var(--text-green-2);
+  outline-offset: 2px;
+}
+
+.prompt-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 24px;
+}
+
+.prompt-input {
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  max-height: none;
+  padding: 0 40px 0 0;
+  border: 0;
+  background: var(--color-transparent);
+  font: 16px/24px var(--sans);
+  color: var(--text-green-3);
+  outline: none;
+  overflow: hidden;
+  resize: none;
+  transition: height 180ms ease-out;
+}
+
+.prompt-input::placeholder {
+  color: var(--text-green-1);
+}
+
+.prompt-send {
+  position: absolute;
+  flex: none;
+  top: 0;
+  right: 0;
+  width: 32px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: var(--color-transparent);
+  cursor: pointer;
+}
+
+.prompt-send:hover:not(:disabled),
+.prompt-send:hover:not(:disabled) img {
+  cursor: pointer;
+}
+
+.prompt-send img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.prompt-send:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.prompt-send:focus-visible {
+  outline: 2px solid var(--text-green-2);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .home-first-submit .home-prompt,
+  .home-first-submit .home-wordmark {
+    animation: none;
+  }
+
+  .prompt,
+  .prompt-input {
+    transition: none;
+  }
+}

@@ -1,7 +1,8 @@
 import json
 import asyncio
+from datetime import datetime, timezone
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from pathlib import Path
@@ -13,7 +14,8 @@ from src.classes.response import BehavioralModel, CheckResultInterpretation
 
 from src.model_checker.tool import ModelCheckerTool
 
-from src.db import init_db
+from src.auth import get_current_user
+from src.db import get_db, init_db
 from src.auth import router as auth_router
 from src.chats import router as chats_router
 
@@ -53,7 +55,7 @@ app.include_router(chats_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_methods=["POST", "GET"],
+    allow_methods=["POST", "GET", "DELETE"],
     allow_headers=["*"],
 )
 
@@ -69,6 +71,7 @@ model_checker = ModelCheckerTool(
 
 class AskRequest(BaseModel):
     text: str
+    chat_id: int | None = None
 
 
 def model_checker_call(model) -> dict:
@@ -86,9 +89,18 @@ async def health():
 
 
 @app.post("/api/ask")
-async def ask(req: AskRequest):
+async def ask(req: AskRequest, db=Depends(get_db), user=Depends(get_current_user)):
     try:
+        if req.chat_id is not None:
+            chat = db.execute(
+                "SELECT id FROM chats WHERE id = ? AND user = ?",
+                (req.chat_id, user["id"]),
+            ).fetchone()
+            if chat is None:
+                raise HTTPException(status_code=404, detail="Чат не найден")
+
         result = await Runner.run(model_builder_agent, req.text)
+
         model_obj = result.final_output_as(BehavioralModel)
 
         model_dict = model_obj.model_dump(by_alias=True, exclude_none=True)
@@ -103,11 +115,62 @@ async def ask(req: AskRequest):
         )
         checkout_interpreter_result = await Runner.run(checkout_interpreter_agent, interpreter_prompt)
         interpretation_obj = checkout_interpreter_result.final_output_as(CheckResultInterpretation)
-        return {
+        interpretation = (
+            f"{interpretation_obj.analysis.rstrip()}\n\n"
+            "[Посмотреть модель](#model-viewer)"
+        )
+        response_data = {
             "model": model_obj.model_dump(by_alias=True, exclude_none=True),
             "check_result": model_checker_response,
-            "interpretation": interpretation_obj.analysis,
+            "interpretation": interpretation,
             "corrected_requirements": interpretation_obj.corrected_requirements,
         }
+
+        message_time = datetime.now(timezone.utc).isoformat()
+
+        if req.chat_id is not None:
+            chat = db.execute(
+                "SELECT id FROM chats WHERE id = ? AND user = ?",
+                (req.chat_id, user["id"]),
+            ).fetchone()
+            if chat is None:
+                raise HTTPException(status_code=404, detail="Чат не найден")
+            chat_id = chat["id"]
+        else:
+            clean_text = req.text.strip()
+            chat_name = clean_text.splitlines()[0][:50] if clean_text else "Новый чат"
+            chat_cursor = db.execute(
+                "INSERT INTO chats (user, name) VALUES (?, ?)",
+                (user["id"], chat_name),
+            )
+            chat_id = chat_cursor.lastrowid
+
+        db.execute(
+            """
+            INSERT INTO messages (
+                chat,
+                time,
+                text,
+                files,
+                ai_response_text,
+                ai_response_model
+            )
+            VALUES (?, ?, ?, '[]', ?, ?)
+            """,
+            (
+                chat_id,
+                message_time,
+                req.text,
+                interpretation,
+                json.dumps(response_data["model"], ensure_ascii=False),
+            ),
+        )
+        db.commit()
+        response_data["chat_id"] = chat_id
+        return response_data
+    except HTTPException:
+        db.rollback()
+        raise
     except Exception as e:
+        db.rollback()
         raise HTTPException(status_code=500, detail=f"Ошибка при обработке запроса агентом: {str(e)}")

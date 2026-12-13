@@ -1,4 +1,5 @@
 import json
+import shutil
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -99,6 +100,25 @@ def get_chat_history(
             for message in messages
         ],
     }
+
+
+@router.delete("/{chat_id}")
+def delete_chat(
+    chat_id: int,
+    db=Depends(get_db),
+    user=Depends(get_current_user),
+):
+    get_owned_chat(chat_id, user["id"], db)
+
+    db.execute("DELETE FROM messages WHERE chat = ?", (chat_id,))
+    db.execute("DELETE FROM chats WHERE id = ?", (chat_id,))
+    db.commit()
+
+    upload_dir = DATA_DIR / "uploads" / str(chat_id)
+    if upload_dir.exists():
+        shutil.rmtree(upload_dir)
+
+    return {"id": chat_id}
 
 
 @router.post("/{chat_id}/messages")
