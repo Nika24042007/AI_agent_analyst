@@ -1,0 +1,31 @@
+.server-status {
+  position: fixed;
+  right: 1.5%;
+  bottom: 2%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1ch;
+  margin: 0;
+  color: var(--text-green-1);
+  font-size: 13px;
+}
+
+.server-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.server-status-checking {
+  color: var(--text-purple-1);
+}
+
+.server-status-online {
+  color: var(--text-green-2);
+}
+
+.server-status-offline {
+  color: var(--text-green-3);
+}

@@ -1,0 +1,51 @@
+.account-menu {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--bg-green-1);
+  border-radius: 999px;
+  background: white;
+}
+
+.account-name {
+  min-width: 0;
+  max-width: 180px;
+  overflow: hidden;
+  color: var(--text-green-3);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logout-button {
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg-green-1);
+  color: var(--text-green-3);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.logout-button:hover {
+  background: var(--text-green-1);
+  color: white;
+}
+
+.logout-button:focus-visible {
+  outline: 2px solid var(--text-green-2);
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .account-name {
+    max-width: 110px;
+  }
+}

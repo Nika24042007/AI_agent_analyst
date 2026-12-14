@@ -1,0 +1,73 @@
+.chat-history {
+  grid-row: 3;
+  width: min(700px, 100%);
+  min-height: 0;
+  margin-bottom: 96px;
+  overflow: hidden;
+  border: 1px solid var(--bg-green-1);
+  border-radius: clamp(10px, 1vw, 24px);
+  background: white;
+  box-shadow: 0 8px 24px
+    color-mix(in srgb, var(--text-green-3) 6%, var(--color-transparent));
+}
+
+.chat-history-messages {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  padding: 16px 20px;
+  box-sizing: border-box;
+}
+
+.chat-history-item {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--bg-green-1);
+}
+
+.chat-history-item:last-child {
+  border-bottom: 0;
+}
+
+.chat-history-request {
+  justify-self: end;
+  max-width: 85%;
+  padding: 10px 12px;
+  border-radius: 12px 12px 3px 12px;
+  background: var(--bg-green-1);
+  color: var(--text-green-3);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.chat-history-response {
+  max-width: 92%;
+  padding: 10px 12px;
+  border-radius: 12px 12px 12px 3px;
+  background: var(--bg-purple);
+  color: var(--text-purple-3);
+  overflow-wrap: anywhere;
+}
+
+.chat-history-status {
+  margin: 0;
+  padding: 16px;
+  color: var(--text-green-3);
+  font-size: 14px;
+}
+
+.chat-history-error {
+  display: grid;
+  gap: 10px;
+}
+
+.chat-history-error button {
+  justify-self: start;
+  min-height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bg-green-1);
+  color: var(--text-green-3);
+  cursor: pointer;
+}

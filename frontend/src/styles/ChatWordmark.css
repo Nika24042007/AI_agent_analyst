@@ -1,0 +1,56 @@
+.home-with-chat {
+  --chat-wordmark-height: min(53.22px, 13.98vw);
+}
+
+.chat-wordmark-slot {
+  grid-row: 2;
+  width: min(236px, 62vw);
+  aspect-ratio: 204 / 46;
+  margin-bottom: var(--chat-wordmark-height);
+}
+
+.chat-wordmark {
+  position: fixed;
+  top: var(--chat-wordmark-height);
+  left: 50%;
+  z-index: 9;
+  width: min(236px, 62vw);
+  aspect-ratio: 204 / 46;
+  transform: translateX(-50%);
+  transform-origin: 50% 0;
+  transition:
+    top 420ms ease-out,
+    transform 420ms ease-out;
+}
+
+.chat-wordmark::before {
+  position: absolute;
+  z-index: 0;
+  inset: -10% -5%;
+  border-radius: 999px;
+  background: var(--bg);
+  content: "";
+}
+
+.chat-wordmark-overlapping::before {
+  outline: min(2.66px, 0.7vw) solid var(--text--bg-green);
+}
+
+.chat-wordmark-shrunk {
+  top: calc(var(--chat-wordmark-height) * 0.21);
+  transform: translateX(-50%) scale(0.6);
+}
+
+.chat-wordmark-image {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-wordmark {
+    transition: none;
+  }
+}
